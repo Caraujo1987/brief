@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Brief de Proyecto IA — Vatia</title>
+<style>
+:root{
+  --ink:#14130f;--ink2:#4a4845;--ink3:#8a8880;
+  --paper:#faf9f6;--paper2:#f2f0eb;--paper3:#e8e5de;
+  --teal:#1D9E75;--teal-light:#e1f5ee;--teal-mid:#0F6E56;
+  --amber:#b06a00;--amber-light:#fdf3e0;
+  --red:#8b2020;--red-light:#fdf0f0;
+  --blue:#1a5fa5;--blue-light:#eef4fc;
+  --purple:#4f35b0;--purple-light:#f0eefe;
+  --r:8px;--rlg:12px;--rxl:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Georgia',serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+/* ── HEADER ── */
+header{background:var(--ink);color:#fff;padding:2rem 2.5rem 1.5rem;}
+.header-inner{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;}
+.brand{font-family:'Courier New',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#9FE1CB;margin-bottom:6px;}
+header h1{font-size:28px;font-weight:normal;letter-spacing:-0.5px;line-height:1.2;}
+header p{font-size:13px;color:#777;font-family:Arial,sans-serif;margin-top:4px;}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{background:#111;padding:0 2.5rem;border-bottom:1px solid #2a2a28;}
+.progress-inner{max-width:860px;margin:0 auto;display:flex;gap:0;overflow-x:auto;}
+.prog-step{background:none;border:none;border-bottom:2px solid transparent;color:#555;font-family:Arial,sans-serif;font-size:11px;padding:11px 14px 9px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:all .2s;letter-spacing:.3px;}
+.prog-step .dot{width:16px;height:16px;border-radius:50%;background:#2a2a28;color:#666;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.prog-step.active{color:#9FE1CB;border-bottom-color:var(--teal);}
+.prog-step.active .dot{background:var(--teal);color:#fff;}
+.prog-step.filled{color:#555;}
+.prog-step.filled .dot{background:#2d5a44;color:#9FE1CB;}
+
+/* ── MAIN ── */
+main{max-width:860px;margin:0 auto;padding:2rem 2.5rem 4rem;}
+
+/* ── SECTIONS ── */
+.section{display:none;}
+.section.active{display:block;}
+
+.section-intro{margin-bottom:1.75rem;}
+.section-intro h2{font-size:24px;font-weight:normal;line-height:1.3;margin-bottom:6px;}
+.section-intro p{font-size:13px;color:var(--ink3);font-family:Arial,sans-serif;line-height:1.6;}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1px solid var(--paper3);border-radius:var(--rlg);padding:1.5rem;margin-bottom:1.25rem;}
+.card-label{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem;}
+.card-accent{border-left:3px solid var(--teal);padding-left:1.25rem;}
+
+/* ── FIELDS ── */
+.field{margin-bottom:1.1rem;}
+.field:last-child{margin-bottom:0;}
+.field label{font-family:Arial,sans-serif;font-size:12px;font-weight:600;color:var(--ink2);display:block;margin-bottom:5px;}
+.field .hint{font-family:Arial,sans-serif;font-size:11px;color:var(--ink3);margin-bottom:5px;line-height:1.5;}
+.field input,.field textarea,.field select{width:100%;font-family:Arial,sans-serif;font-size:14px;padding:9px 12px;border:1px solid var(--paper3);border-radius:var(--r);background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,background .2s;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--teal);background:#fff;}
+.field textarea{resize:vertical;line-height:1.6;}
+.field select option{font-family:Arial,sans-serif;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* ── CHARACTER COUNT ── */
+.char-wrap{position:relative;}
+.char-count{font-family:'Courier New',monospace;font-size:10px;color:var(--ink3);position:absolute;bottom:8px;right:10px;pointer-events:none;}
+.char-count.warn{color:var(--amber);}
+
+/* ── CHIPS / TAGS ── */
+.chip-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.chip{font-family:Arial,sans-serif;font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--paper3);cursor:pointer;background:var(--paper2);color:var(--ink2);transition:all .15s;user-select:none;}
+.chip:hover{border-color:var(--teal);color:var(--teal-mid);}
+.chip.selected{background:var(--teal-light);border-color:var(--teal);color:var(--teal-mid);font-weight:600;}
+
+/* ── IMPACT MATRIX ── */
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.impact-cell{border:1px solid var(--paper3);border-radius:var(--r);padding:10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--paper);}
+.impact-cell:hover{border-color:var(--teal);}
+.impact-cell.sel{background:var(--teal-light);border-color:var(--teal);}
+.impact-cell .ic-icon{font-size:18px;margin-bottom:4px;}
+.impact-cell .ic-label{font-family:Arial,sans-serif;font-size:11px;color:var(--ink2);line-height:1.3;}
+
+/* ── KPI BUILDER ── */
+.kpi-list{margin-bottom:10px;}
+.kpi-row{display:flex;gap:8px;margin-bottom:6px;align-items:center;}
+.kpi-row input{flex:1;}
+.kpi-row button{background:none;border:1px solid var(--paper3);border-radius:var(--r);padding:6px 10px;cursor:pointer;font-size:14px;color:var(--ink3);transition:all .15s;}
+.kpi-row button:hover{border-color:#c0392b;color:#c0392b;}
+.add-kpi{font-family:Arial,sans-serif;font-size:12px;color:var(--teal);background:none;border:1px dashed var(--teal);border-radius:var(--r);padding:7px 14px;cursor:pointer;width:100%;transition:all .15s;}
+.add-kpi:hover{background:var(--teal-light);}
+
+/* ── RISK SLIDERS ── */
+.risk-row{padding:.85rem 0;border-bottom:1px solid var(--paper2);}
+.risk-row:last-child{border-bottom:none;padding-bottom:0;}
+.risk-top{display:flex;justify-content:space-between;margin-bottom:6px;}
+.risk-name{font-family:Arial,sans-serif;font-size:13px;font-weight:600;color:var(--ink);}
+.risk-val{font-family:'Courier New',monospace;font-size:13px;font-weight:700;}
+.risk-labels{display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:10px;color:var(--ink3);margin-top:3px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--paper3);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--teal);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--teal);border:2px solid #fff;cursor:pointer;}
+
+/* ── RESOURCE TABLE ── */
+.resource-table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;}
+.resource-table th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--paper3);}
+.resource-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--paper2);}
+.resource-table tr:last-child td{border-bottom:none;}
+.resource-table input,.resource-table select{padding:6px 8px;font-size:12px;}
+
+/* ── PREVIEW ── */
+.preview-section{margin-bottom:1.5rem;}
+.preview-section h3{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);padding-bottom:6px;border-bottom:1px solid var(--paper3);margin-bottom:12px;}
+.preview-row{display:flex;gap:8px;padding:4px 0;font-size:13px;font-family:Arial,sans-serif;}
+.pr-label{min-width:160px;color:var(--ink3);flex-shrink:0;}
+.pr-val{color:var(--ink);font-style:italic;}
+.pr-val.empty{color:var(--paper3);}
+.vieta-hint{background:var(--teal-light);border:1px solid #9FE1CB;border-radius:var(--r);padding:12px 16px;font-family:Arial,sans-serif;font-size:13px;color:var(--teal-mid);line-height:1.6;margin-top:1.25rem;}
+.vieta-hint strong{font-weight:700;}
+
+/* ── COMPLETENESS BAR ── */
+.completeness-wrap{background:#fff;border:1px solid var(--paper3);border-radius:var(--rlg);padding:1.25rem;margin-bottom:1.25rem;}
+.comp-label{font-family:Arial,sans-serif;font-size:12px;color:var(--ink2);margin-bottom:8px;display:flex;justify-content:space-between;}
+.comp-bar-bg{background:var(--paper2);border-radius:3px;height:6px;overflow:hidden;}
+.comp-bar-fill{height:6px;border-radius:3px;background:var(--teal);transition:width .4s;}
+.comp-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.comp-field{font-family:Arial,sans-serif;font-size:11px;padding:3px 8px;border-radius:20px;}
+.comp-field.done{background:var(--teal-light);color:var(--teal-mid);}
+.comp-field.missing{background:var(--paper2);color:var(--ink3);}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:1.5rem;}
+.btn{font-family:Arial,sans-serif;font-size:13px;font-weight:600;padding:10px 22px;border-radius:var(--r);cursor:pointer;transition:all .15s;border:none;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:hover{background:var(--teal-mid);}
+.btn-secondary{background:none;color:var(--ink2);border:1px solid var(--paper3);}
+.btn-secondary:hover{background:var(--paper2);}
+.btn-ghost{background:none;color:var(--ink3);border:none;font-size:12px;padding:8px 14px;}
+.btn-ghost:hover{color:var(--ink);}
+.btn-export{background:var(--ink);color:#fff;}
+.btn-export:hover{background:#000;}
+
+/* ── ALERT ── */
+.alert{font-family:Arial,sans-serif;font-size:13px;padding:10px 14px;border-radius:var(--r);margin-bottom:1rem;line-height:1.5;}
+.alert-info{background:var(--blue-light);color:var(--blue);}
+.alert-tip{background:var(--amber-light);color:var(--amber);}
+
+/* ── PRINT ── */
+@media print{
+  header,nav,.progress-wrap,.btn-row,button{display:none!important;}
+  .section{display:block!important;}
+  .card{break-inside:avoid;border:1px solid #ddd;}
+  body{background:#fff;font-size:12px;}
+}
+@media(max-width:600px){
+  header,.progress-inner,main{padding-left:1rem;padding-right:1rem;}
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .impact-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="brand">Vatia · Detección de oportunidades con IA</div>
+      <h1>Brief de Proyecto IA</h1>
+      <p>Define tu iniciativa antes de evaluarla con el método VIETA</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" style="color:#aaa;border-color:#333;background:none;font-size:12px;" onclick="exportPDF()">Exportar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner" id="prog"></div>
+</div>
+
+<main>
+
+<!-- S0: QUIÉN SOY -->
+<div class="section active" id="s0">
+  <div class="section-intro">
+    <h2>Antes de empezar,<br>¿quién propone este proyecto?</h2>
+    <p>Esta información contextualiza el brief y aparece en el documento final.</p>
+  </div>
+  <div class="card">
+    <div class="card-label">Datos del proponente</div>
+    <div class="grid2">
+      <div class="field"><label>Nombre completo *</label><input type="text" id="p-name" placeholder="Tu nombre"/></div>
+      <div class="field"><label>Organización *</label><input type="text" id="p-org" placeholder="Empresa o institución"/></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Área o departamento</label><input type="text" id="p-area" placeholder="Operaciones, RRHH, TI..."/></div>
+      <div class="field"><label>Rol</label><input type="text" id="p-role" placeholder="Analista, Gerente, Líder..."/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Contexto organizacional</div>
+    <div class="field">
+      <label>Nivel de madurez digital</label>
+      <select id="p-maturity">
+        <option value="">Selecciona...</option>
+        <option>Inicial — procesos mayormente manuales</option>
+        <option>En desarrollo — primeros sistemas digitales</option>
+        <option>Establecido — ERP/CRM activos, datos estructurados</option>
+        <option>Avanzado — analítica, APIs, cultura de datos</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Mayor reto actual del área</label>
+      <div class="hint">¿Qué problema, fricción o ineficiencia recurrente motivó este proyecto?</div>
+      <div class="char-wrap">
+        <textarea id="p-challenge" rows="2" placeholder="ej. Pasamos 3 días/semana clasificando manualmente solicitudes, con un error del 15%..." oninput="countChars(this,'cc-challenge',200)"></textarea>
+        <span class="char-count" id="cc-challenge">0/200</span>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="next(0)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S1: EL PROBLEMA -->
+<div class="section" id="s1">
+  <div class="section-intro">
+    <h2>Define el problema<br>con precisión quirúrgica.</h2>
+    <p>Un problema bien definido es la mitad de la solución. Sé específico: cuantifica, nombra el proceso, identifica quién lo sufre.</p>
+  </div>
+  <div class="alert alert-tip">Tip: usa la estructura "Cuando [situación], [quién] tiene que [tarea manual/ineficiente], lo que causa [consecuencia medible]."</div>
+  <div class="card">
+    <div class="card-label">Descripción del problema</div>
+    <div class="field">
+      <label>Nombre del proyecto *</label>
+      <div class="hint">Breve y descriptivo. ej. "Clasificación automática de PQRS con IA"</div>
+      <input type="text" id="pr-name" placeholder="Nombre del proyecto de IA..."/>
+    </div>
+    <div class="field">
+      <label>Descripción del problema *</label>
+      <div class="hint">Describe la situación actual sin proponer solución todavía.</div>
+      <div class="char-wrap">
+        <textarea id="pr-problem" rows="3" placeholder="ej. El equipo de servicio al cliente recibe 500+ solicitudes diarias que se clasifican manualmente. El proceso tarda 2 días, tiene 18% de error y ocupa a 4 personas full-time..." oninput="countChars(this,'cc-problem',400)"></textarea>
+        <span class="char-count" id="cc-problem">0/400</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Causa raíz identificada</label>
+      <div class="hint">¿Por qué ocurre este problema? No síntomas, causa profunda.</div>
+      <textarea id="pr-root" rows="2" placeholder="ej. No existe un sistema de enrutamiento automático; toda la clasificación depende del criterio personal de cada agente..."></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Magnitud e impacto actual</div>
+    <div class="grid3">
+      <div class="field"><label>Frecuencia</label><select id="pr-freq"><option value="">—</option><option>Varias veces al día</option><option>Diario</option><option>Semanal</option><option>Mensual</option><option>Ocasional</option></select></div>
+      <div class="field"><label>Personas afectadas</label><input type="text" id="pr-affected" placeholder="ej. 4 agentes + 500 clientes/día"/></div>
+      <div class="field"><label>Costo estimado actual</label><input type="text" id="pr-cost" placeholder="ej. 80 h/semana + 15% reprocesos"/></div>
+    </div>
+    <div class="field">
+      <label>Evidencia o datos que lo respaldan</label>
+      <textarea id="pr-evidence" rows="2" placeholder="ej. Reporte de operaciones Q3 2024: 73% de quejas por demora provienen del área de clasificación..."></textarea>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prev(1)">← Volver</button>
+    <button class="btn btn-primary" onclick="next(1)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S2: USUARIOS Y CONTEXTO -->
+<div class="section" id="s2">
+  <div class="section-intro">
+    <h2>¿A quién afecta<br>y cómo es el entorno?</h2>
+    <p>La IA no opera en el vacío. Conocer a los usuarios y las restricciones del contexto determina si la solución es realista.</p>
+  </div>
+  <div class="card">
+    <div class="card-label">Usuarios y stakeholders</div>
+    <div class="field">
+      <label>Usuario primario (quien usa directamente la solución)</label>
+      <input type="text" id="u-primary" placeholder="ej. Agentes de servicio al cliente del área de PQRS"/>
+    </div>
+    <div class="field">
+      <label>Usuario secundario (quien se beneficia indirectamente)</label>
+      <input type="text" id="u-secondary" placeholder="ej. Clientes que envían solicitudes, supervisores del área"/>
+    </div>
+    <div class="field">
+      <label>Stakeholders críticos (aprobadores, patrocinadores, resistencias)</label>
+      <textarea id="u-stakeholders" rows="2" placeholder="ej. Director de Operaciones (sponsor), Jefe de TI (aprobador técnico), Sindicato de empleados (posible resistencia)..."></textarea>
+    </div>
+    <div class="field">
+      <label>Nivel de alfabetización digital de los usuarios</label>
+      <select id="u-digital">
+        <option value="">Selecciona...</option>
+        <option>Bajo — usan herramientas básicas, requieren capacitación extensa</option>
+        <option>Medio — familiarizados con software de oficina y sistemas internos</option>
+        <option>Alto — usan múltiples plataformas, cómodos con nuevas tecnologías</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Tipo de solución esperada</div>
+    <p style="font-family:Arial,sans-serif;font-size:12px;color:var(--ink3);margin-bottom:12px;">Selecciona todas las que apliquen</p>
+    <div class="chip-group" id="chips-solution"></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Restricciones del entorno</div>
+    <div class="field">
+      <label>Restricciones técnicas</label>
+      <textarea id="r-tech" rows="2" placeholder="ej. No podemos usar servicios en la nube por política de datos. Solo herramientas on-premise. El ERP es SAP R/3..."></textarea>
+    </div>
+    <div class="field">
+      <label>Restricciones regulatorias o de cumplimiento</label>
+      <textarea id="r-legal" rows="2" placeholder="ej. Datos protegidos por LGPD/habeas data. Requiere anonimización. Auditorías semestrales..."></textarea>
+    </div>
+    <div class="field">
+      <label>Restricciones culturales u organizacionales</label>
+      <textarea id="r-culture" rows="2" placeholder="ej. Área con alta rotación. Resistencia al cambio documentada en proyectos anteriores. Requiere aprobación de comité..."></textarea>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prev(2)">← Volver</button>
+    <button class="btn btn-primary" onclick="next(2)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S3: SOLUCIÓN PROPUESTA -->
+<div class="section" id="s3">
+  <div class="section-intro">
+    <h2>Describe la solución<br>que propones.</h2>
+    <p>No tiene que ser definitiva — es una hipótesis de partida. La evaluación VIETA la pondrá a prueba.</p>
+  </div>
+  <div class="card">
+    <div class="card-label">Hipótesis de solución</div>
+    <div class="field">
+      <label>¿Qué propones hacer? *</label>
+      <div class="hint">Describe la solución con IA de forma concreta. ¿Qué hace, cómo funciona a alto nivel?</div>
+      <div class="char-wrap">
+        <textarea id="sol-what" rows="3" placeholder="ej. Implementar un clasificador de texto basado en NLP que analice el contenido de cada PQRS entrante y la enrute automáticamente a la cola correcta según categoría, urgencia y agente disponible..." oninput="countChars(this,'cc-sol',400)"></textarea>
+        <span class="char-count" id="cc-sol">0/400</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Resultado esperado *</label>
+      <div class="hint">¿Cómo se vería el éxito? Describe el estado futuro deseado.</div>
+      <textarea id="sol-outcome" rows="2" placeholder="ej. Clasificación automática en menos de 5 segundos, con error <3%. Los 4 agentes se reasignan a resolución de casos complejos..."></textarea>
+    </div>
+    <div class="field">
+      <label>Referentes conocidos</label>
+      <div class="hint">¿Alguien más ya lo hizo? Casos de éxito similares.</div>
+      <textarea id="sol-refs" rows="2" placeholder="ej. Bancolombia usa IA para routing de tickets de soporte. Falabella clasifica solicitudes de devolución automáticamente..."></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Enfoque tecnológico (hipótesis)</div>
+    <div class="chip-group" id="chips-tech"></div>
+    <div class="field" style="margin-top:12px;">
+      <label>Herramientas o plataformas en mente</label>
+      <input type="text" id="sol-tools" placeholder="ej. GPT-4, Azure AI, Python + scikit-learn, Power Automate..."/>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Datos disponibles</div>
+    <div class="grid2">
+      <div class="field">
+        <label>¿Qué datos existen?</label>
+        <textarea id="sol-data" rows="2" placeholder="ej. 3 años de histórico de tickets en Salesforce, clasificados manualmente..."></textarea>
+      </div>
+      <div class="field">
+        <label>¿Qué datos faltan o son problemáticos?</label>
+        <textarea id="sol-datagap" rows="2" placeholder="ej. Los últimos 6 meses no tienen categoría asignada. Hay duplicados. No hay datos de tiempo de resolución..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prev(3)">← Volver</button>
+    <button class="btn btn-primary" onclick="next(3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S4: KPIs Y ÉXITO -->
+<div class="section" id="s4">
+  <div class="section-intro">
+    <h2>¿Cómo sabrás<br>que funcionó?</h2>
+    <p>Define métricas de éxito antes de implementar, no después. Un proyecto sin KPIs claros no puede evaluarse ni justificarse.</p>
+  </div>
+  <div class="card">
+    <div class="card-label">Indicadores clave de éxito (KPIs)</div>
+    <div class="kpi-list" id="kpi-list"></div>
+    <button class="add-kpi" onclick="addKPI()">+ Agregar KPI</button>
+  </div>
+  <div class="card">
+    <div class="card-label">Impacto esperado por dimensión</div>
+    <p style="font-family:Arial,sans-serif;font-size:12px;color:var(--ink3);margin-bottom:12px;">Selecciona las que aplican a tu proyecto</p>
+    <div class="impact-grid" id="impact-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Criterios de fracaso o no-go</div>
+    <div class="field">
+      <label>¿En qué condiciones NO procederías con la implementación?</label>
+      <div class="hint">Definir esto ahora previene sesgos de confirmación durante el piloto.</div>
+      <textarea id="kpi-nogo" rows="2" placeholder="ej. Si el accuracy del modelo es menor al 85% en el set de prueba. Si el costo de implementación supera $50K. Si hay rechazo activo de más del 40% del equipo..."></textarea>
+    </div>
+    <div class="field">
+      <label>Plazo para ver resultados iniciales</label>
+      <select id="kpi-timeline">
+        <option value="">Selecciona...</option>
+        <option>Menos de 4 semanas (prototipo rápido)</option>
+        <option>1 - 3 meses (piloto controlado)</option>
+        <option>3 - 6 meses (implementación parcial)</option>
+        <option>6 - 12 meses (despliegue completo)</option>
+        <option>Más de 12 meses (transformación amplia)</option>
+      </select>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prev(4)">← Volver</button>
+    <button class="btn btn-primary" onclick="next(4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S5: RIESGOS Y RECURSOS -->
+<div class="section" id="s5">
+  <div class="section-intro">
+    <h2>Riesgos, recursos<br>y condiciones.</h2>
+    <p>Todo proyecto tiene fricciones. Identificarlas ahora es más barato que descubrirlas en la implementación.</p>
+  </div>
+  <div class="card">
+    <div class="card-label">Evaluación de riesgos</div>
+    <p style="font-family:Arial,sans-serif;font-size:12px;color:var(--ink3);margin-bottom:1rem;">Califica la probabilidad de cada riesgo (1 = muy baja, 5 = muy alta)</p>
+    <div id="risks-container"></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Recursos disponibles</div>
+    <div style="overflow-x:auto;">
+      <table class="resource-table" id="resource-table">
+        <thead><tr><th>Recurso</th><th>¿Disponible?</th><th>Detalle / Restricción</th></tr></thead>
+        <tbody id="resource-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Condiciones para el éxito</div>
+    <div class="field">
+      <label>¿Qué debe ser verdad para que este proyecto funcione?</label>
+      <div class="hint">Supuestos críticos que das por ciertos hoy.</div>
+      <textarea id="cond-assumptions" rows="2" placeholder="ej. Que el área de TI apruebe acceso a la BD de tickets. Que exista presupuesto de capacitación. Que la dirección mantenga el proyecto como prioridad por al menos 6 meses..."></textarea>
+    </div>
+    <div class="field">
+      <label>¿Qué dependencias externas existen?</label>
+      <textarea id="cond-deps" rows="2" placeholder="ej. Contratación de proveedor de ML. Integración con API de Salesforce. Aprobación del área jurídica por el tratamiento de datos personales..."></textarea>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prev(5)">← Volver</button>
+    <button class="btn btn-primary" onclick="next(5)">Ver resumen →</button>
+  </div>
+</div>
+
+<!-- S6: RESUMEN -->
+<div class="section" id="s6">
+  <div class="section-intro">
+    <h2>Tu brief está listo.</h2>
+    <p>Revisa el resumen, exporta el documento o lleva los datos directamente al Evaluador VIETA.</p>
+  </div>
+
+  <div class="completeness-wrap" id="completeness-wrap"></div>
+
+  <div id="preview-content"></div>
+
+  <div class="vieta-hint">
+    <strong>Siguiente paso recomendado:</strong> Con este brief como base, evalúa tu oportunidad en el <strong>Evaluador VIETA</strong>. Las 5 dimensiones (Viabilidad técnica, Impacto, Estrategia, Tiempo a valor, Acceso a datos) corresponden directamente a lo que acabas de documentar.
+  </div>
+
+  <div class="btn-row" style="margin-top:1.5rem;">
+    <button class="btn btn-ghost" onclick="prev(6)">← Editar</button>
+    <button class="btn btn-export" onclick="exportPDF()">Exportar PDF / Imprimir</button>
+    <button class="btn btn-primary" onclick="newBrief()">Nuevo brief +</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ── CONFIG ── */
+const SECTIONS = ['Proponente','Problema','Contexto','Solución','Éxito / KPIs','Riesgos','Resumen'];
+let current = 0;
+
+const SOLUTION_TYPES = ['Automatización de proceso','Predicción / scoring','Clasificación de texto','Análisis de imágenes','Asistente / chatbot','Generación de contenido','Detección de anomalías','Motor de recomendación','Procesamiento de documentos','Extracción de información'];
+const TECH_TYPES = ['LLM / GPT (lenguaje natural)','Modelos de clasificación ML','Computer Vision','Análisis predictivo','RPA + IA','APIs de IA (pre-entrenadas)','Fine-tuning de modelos','Sin preferencia / a definir'];
+const IMPACTS = [
+  {icon:'⏱',label:'Ahorro de tiempo'},
+  {icon:'✓',label:'Reducción de errores'},
+  {icon:'↑',label:'Aumento de ingresos'},
+  {icon:'↓',label:'Reducción de costos'},
+  {icon:'★',label:'Mejor experiencia cliente'},
+  {icon:'⚡',label:'Mayor velocidad de decisión'},
+  {icon:'♻',label:'Liberación de capacidad humana'},
+  {icon:'⊕',label:'Nuevo producto/servicio'},
+  {icon:'≡',label:'Cumplimiento / compliance'},
+];
+const RISKS = [
+  {id:'risk-data', label:'Calidad o disponibilidad de datos deficiente'},
+  {id:'risk-adoption', label:'Baja adopción por parte del equipo'},
+  {id:'risk-tech', label:'Complejidad técnica subestimada'},
+  {id:'risk-scope', label:'Alcance mal definido (scope creep)'},
+  {id:'risk-budget', label:'Restricción de presupuesto o tiempo'},
+  {id:'risk-ethics', label:'Riesgos éticos o de sesgo en el modelo'},
+];
+const RESOURCES = [
+  {id:'res-budget', label:'Presupuesto asignado'},
+  {id:'res-team', label:'Equipo técnico'},
+  {id:'res-data', label:'Acceso a datos'},
+  {id:'res-sponsor', label:'Sponsor directivo'},
+  {id:'res-time', label:'Tiempo del área usuaria'},
+  {id:'res-infra', label:'Infraestructura tecnológica'},
+];
+
+/* ── INIT ── */
+function init(){
+  buildProgress();
+  buildChips('chips-solution', SOLUTION_TYPES, 'cs');
+  buildChips('chips-tech', TECH_TYPES, 'ct');
+  buildImpactGrid();
+  buildKPIs();
+  buildRisks();
+  buildResources();
+}
+
+/* ── PROGRESS ── */
+function buildProgress(){
+  const wrap = document.getElementById('prog');
+  wrap.innerHTML = '';
+  SECTIONS.forEach((s,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'prog-step' + (i===current?' active':i<current?' filled':'');
+    btn.innerHTML = `<span class="dot">${i<current?'✓':i+1}</span>${s}`;
+    btn.onclick = ()=>{ if(i<=current) goTo(i); };
+    wrap.appendChild(btn);
+  });
+}
+
+function goTo(n){
+  document.getElementById('s'+current).classList.remove('active');
+  current=n;
+  document.getElementById('s'+current).classList.add('active');
+  buildProgress();
+  if(n===6) renderPreview();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function next(from){
+  if(from===0){
+    if(!document.getElementById('p-name').value.trim()||!document.getElementById('p-org').value.trim()){
+      alert('Por favor completa nombre y organización.');return;
+    }
+  }
+  if(from===1){
+    if(!document.getElementById('pr-name').value.trim()||!document.getElementById('pr-problem').value.trim()){
+      alert('Por favor define el nombre del proyecto y el problema.');return;
+    }
+  }
+  if(from===3){
+    if(!document.getElementById('sol-what').value.trim()){
+      alert('Por favor describe la solución propuesta.');return;
+    }
+  }
+  goTo(from+1);
+}
+
+function prev(from){ goTo(from-1); }
+
+/* ── CHIPS ── */
+function buildChips(containerId, items, prefix){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML='';
+  items.forEach((item,i)=>{
+    const chip = document.createElement('div');
+    chip.className='chip';
+    chip.id=prefix+'-'+i;
+    chip.textContent=item;
+    chip.onclick=()=>chip.classList.toggle('selected');
+    wrap.appendChild(chip);
+  });
+}
+
+function getChips(prefix, items){
+  return items.filter((_,i)=>document.getElementById(prefix+'-'+i)?.classList.contains('selected'));
+}
+
+/* ── IMPACT ── */
+function buildImpactGrid(){
+  const g = document.getElementById('impact-grid');
+  IMPACTS.forEach((item,i)=>{
+    const cell = document.createElement('div');
+    cell.className='impact-cell';
+    cell.id='imp-'+i;
+    cell.innerHTML=`<div class="ic-icon">${item.icon}</div><div class="ic-label">${item.label}</div>`;
+    cell.onclick=()=>cell.classList.toggle('sel');
+    g.appendChild(cell);
+  });
+}
+
+function getImpacts(){
+  return IMPACTS.filter((_,i)=>document.getElementById('imp-'+i)?.classList.contains('sel')).map(i=>i.label);
+}
+
+/* ── KPIs ── */
+let kpiCount=0;
+function buildKPIs(){
+  addKPI(); addKPI(); addKPI();
+}
+function addKPI(){
+  kpiCount++;
+  const list = document.getElementById('kpi-list');
+  const row = document.createElement('div');
+  row.className='kpi-row';
+  row.id='kpi-row-'+kpiCount;
+  row.innerHTML=`<input type="text" id="kpi-${kpiCount}" placeholder="ej. Reducir tiempo de clasificación de 48h a menos de 5 segundos"/><button onclick="removeKPI(${kpiCount})" title="Eliminar">✕</button>`;
+  list.appendChild(row);
+}
+function removeKPI(id){
+  const row=document.getElementById('kpi-row-'+id);
+  if(row && document.querySelectorAll('.kpi-row').length>1) row.remove();
+}
+function getKPIs(){
+  return Array.from(document.querySelectorAll('.kpi-row input')).map(i=>i.value.trim()).filter(Boolean);
+}
+
+/* ── RISKS ── */
+function buildRisks(){
+  const c = document.getElementById('risks-container');
+  RISKS.forEach(r=>{
+    const row = document.createElement('div');
+    row.className='risk-row';
+    row.innerHTML=`
+      <div class="risk-top">
+        <span class="risk-name">${r.label}</span>
+        <span class="risk-val" id="${r.id}-val" style="color:var(--ink3);">1</span>
+      </div>
+      <input type="range" min="1" max="5" step="1" value="1" id="${r.id}" oninput="updateRisk('${r.id}',this.value)"/>
+      <div class="risk-labels"><span>1 Muy baja</span><span>5 Muy alta</span></div>`;
+    c.appendChild(row);
+  });
+}
+function updateRisk(id,val){
+  const v=parseInt(val);
+  const el=document.getElementById(id+'-val');
+  const colors=['','#1D9E75','#4a9e75','#BA7517','#c0392b','#8b0000'];
+  const labels=['','Muy baja','Baja','Media','Alta','Muy alta'];
+  el.textContent=labels[v];
+  el.style.color=colors[v];
+}
+function getRisks(){
+  return RISKS.map(r=>{
+    const v=parseInt(document.getElementById(r.id)?.value||1);
+    const labels=['','Muy baja','Baja','Media','Alta','Muy alta'];
+    return {label:r.label,val:v,text:labels[v]};
+  });
+}
+
+/* ── RESOURCES ── */
+function buildResources(){
+  const tbody=document.getElementById('resource-tbody');
+  RESOURCES.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600;font-size:13px;">${r.label}</td>
+      <td><select id="${r.id}-avail" style="width:auto;min-width:140px;"><option value="">—</option><option>Sí, disponible</option><option>Parcialmente</option><option>No disponible</option><option>Por gestionar</option></select></td>
+      <td><input type="text" id="${r.id}-detail" placeholder="Detalles o restricciones..."/></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function getResources(){
+  return RESOURCES.map(r=>({
+    label:r.label,
+    avail:document.getElementById(r.id+'-avail')?.value||'—',
+    detail:document.getElementById(r.id+'-detail')?.value||''
+  }));
+}
+
+/* ── CHAR COUNT ── */
+function countChars(el,countId,max){
+  const len=el.value.length;
+  const counter=document.getElementById(countId);
+  counter.textContent=len+'/'+max;
+  counter.classList.toggle('warn',len>max*0.85);
+}
+
+/* ── COMPLETENESS ── */
+const REQUIRED_FIELDS = [
+  {id:'p-name',label:'Nombre'},
+  {id:'p-org',label:'Organización'},
+  {id:'pr-name',label:'Nombre del proyecto'},
+  {id:'pr-problem',label:'Problema'},
+  {id:'u-primary',label:'Usuario primario'},
+  {id:'sol-what',label:'Solución propuesta'},
+  {id:'sol-outcome',label:'Resultado esperado'},
+  {id:'kpi-timeline',label:'Plazo'},
+];
+function calcCompleteness(){
+  const done=REQUIRED_FIELDS.filter(f=>{
+    const el=document.getElementById(f.id);
+    return el&&el.value.trim().length>0;
+  });
+  const kpis=getKPIs();
+  const total=REQUIRED_FIELDS.length+1;
+  const filled=done.length+(kpis.length>0?1:0);
+  return {pct:Math.round(filled/total*100),done,kpis,total,filled};
+}
+
+/* ── PREVIEW ── */
+function renderPreview(){
+  const comp=calcCompleteness();
+  const compWrap=document.getElementById('completeness-wrap');
+  const color=comp.pct>=80?'var(--teal)':comp.pct>=50?'var(--amber)':'var(--red)';
+  compWrap.innerHTML=`
+    <div class="comp-label"><span>Completitud del brief</span><span style="font-weight:700;color:${color};">${comp.pct}%</span></div>
+    <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:${comp.pct}%;background:${color};"></div></div>
+    <div class="comp-fields">
+      ${REQUIRED_FIELDS.map(f=>{
+        const filled=document.getElementById(f.id)?.value.trim().length>0;
+        return `<span class="comp-field ${filled?'done':'missing'}">${filled?'✓ ':'○ '}${f.label}</span>`;
+      }).join('')}
+      <span class="comp-field ${comp.kpis.length>0?'done':'missing'}">${comp.kpis.length>0?'✓':'○'} KPIs</span>
+    </div>`;
+
+  const preview=document.getElementById('preview-content');
+  const g=v=>v?`<span class="pr-val">${v}</span>`:`<span class="pr-val empty">—</span>`;
+  const solutions=getChips('cs',SOLUTION_TYPES);
+  const techs=getChips('ct',TECH_TYPES);
+  const impacts=getImpacts();
+  const kpis=getKPIs();
+  const risks=getRisks().filter(r=>r.val>=3);
+
+  preview.innerHTML=`
+    <div class="card">
+      <div class="preview-section">
+        <h3>Proponente</h3>
+        <div class="preview-row"><span class="pr-label">Nombre</span>${g(v('p-name'))}</div>
+        <div class="preview-row"><span class="pr-label">Organización</span>${g(v('p-org'))}</div>
+        <div class="preview-row"><span class="pr-label">Área / Rol</span>${g([v('p-area'),v('p-role')].filter(Boolean).join(' · '))}</div>
+        <div class="preview-row"><span class="pr-label">Madurez digital</span>${g(v('p-maturity'))}</div>
+      </div>
+      <div class="preview-section">
+        <h3>El problema</h3>
+        <div class="preview-row"><span class="pr-label">Proyecto</span><strong>${v('pr-name')||'—'}</strong></div>
+        <div class="preview-row"><span class="pr-label">Descripción</span>${g(v('pr-problem'))}</div>
+        <div class="preview-row"><span class="pr-label">Causa raíz</span>${g(v('pr-root'))}</div>
+        <div class="preview-row"><span class="pr-label">Frecuencia</span>${g(v('pr-freq'))}</div>
+        <div class="preview-row"><span class="pr-label">Personas afectadas</span>${g(v('pr-affected'))}</div>
+        <div class="preview-row"><span class="pr-label">Costo actual</span>${g(v('pr-cost'))}</div>
+      </div>
+      <div class="preview-section">
+        <h3>Contexto y usuarios</h3>
+        <div class="preview-row"><span class="pr-label">Usuario primario</span>${g(v('u-primary'))}</div>
+        <div class="preview-row"><span class="pr-label">Stakeholders</span>${g(v('u-stakeholders'))}</div>
+        <div class="preview-row"><span class="pr-label">Tipo de solución</span>${g(solutions.join(', '))}</div>
+        <div class="preview-row"><span class="pr-label">Restricciones técnicas</span>${g(v('r-tech'))}</div>
+        <div class="preview-row"><span class="pr-label">Restricciones legales</span>${g(v('r-legal'))}</div>
+      </div>
+      <div class="preview-section">
+        <h3>Solución propuesta</h3>
+        <div class="preview-row"><span class="pr-label">¿Qué propone hacer?</span>${g(v('sol-what'))}</div>
+        <div class="preview-row"><span class="pr-label">Resultado esperado</span>${g(v('sol-outcome'))}</div>
+        <div class="preview-row"><span class="pr-label">Tecnología</span>${g(techs.join(', '))}</div>
+        <div class="preview-row"><span class="pr-label">Herramientas en mente</span>${g(v('sol-tools'))}</div>
+        <div class="preview-row"><span class="pr-label">Datos disponibles</span>${g(v('sol-data'))}</div>
+        <div class="preview-row"><span class="pr-label">Brechas de datos</span>${g(v('sol-datagap'))}</div>
+        <div class="preview-row"><span class="pr-label">Referentes</span>${g(v('sol-refs'))}</div>
+      </div>
+      <div class="preview-section">
+        <h3>KPIs y criterios de éxito</h3>
+        ${kpis.length>0?kpis.map(k=>`<div class="preview-row"><span class="pr-label">KPI</span>${g(k)}</div>`).join(''):'<div class="preview-row"><span class="pr-label">KPIs</span><span class="pr-val empty">No definidos</span></div>'}
+        <div class="preview-row"><span class="pr-label">Impacto esperado</span>${g(impacts.join(', '))}</div>
+        <div class="preview-row"><span class="pr-label">Criterios no-go</span>${g(v('kpi-nogo'))}</div>
+        <div class="preview-row"><span class="pr-label">Plazo a resultados</span>${g(v('kpi-timeline'))}</div>
+      </div>
+      <div class="preview-section" style="margin-bottom:0;">
+        <h3>Riesgos prioritarios (prob. ≥ media)</h3>
+        ${risks.length>0?risks.map(r=>`<div class="preview-row"><span class="pr-label" style="color:${r.val>=4?'var(--red)':'var(--amber)'};">${r.text}</span>${g(r.label)}</div>`).join(''):'<div class="preview-row"><span class="pr-val">Sin riesgos de probabilidad media o alta identificados</span></div>'}
+        <div class="preview-row" style="margin-top:8px;"><span class="pr-label">Supuestos clave</span>${g(v('cond-assumptions'))}</div>
+        <div class="preview-row"><span class="pr-label">Dependencias externas</span>${g(v('cond-deps'))}</div>
+      </div>
+    </div>`;
+}
+
+function v(id){ return document.getElementById(id)?.value?.trim()||''; }
+
+/* ── EXPORT ── */
+function exportPDF(){
+  renderPreview();
+  const name=v('p-name')||'participante';
+  const proj=v('pr-name')||'Proyecto IA';
+  const date=new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  const kpis=getKPIs();
+  const impacts=getImpacts();
+  const risks=getRisks().filter(r=>r.val>=3);
+  const solutions=getChips('cs',SOLUTION_TYPES);
+  const techs=getChips('ct',TECH_TYPES);
+  const resources=getResources();
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Brief — ${proj}</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 24px;color:#14130f;font-size:13px;line-height:1.6;}
+    .cover{border-bottom:3px solid #1D9E75;padding-bottom:20px;margin-bottom:28px;}
+    .eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#1D9E75;margin-bottom:6px;}
+    h1{font-size:26px;font-weight:normal;margin-bottom:4px;letter-spacing:-0.5px;}
+    .meta{font-size:12px;color:#888;margin-top:4px;}
+    .completeness{background:#e1f5ee;border-radius:6px;padding:8px 14px;font-size:12px;color:#0F6E56;margin-bottom:20px;}
+    .section{margin-bottom:22px;break-inside:avoid;}
+    .section h2{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8a8880;border-bottom:1px solid #e8e5de;padding-bottom:5px;margin-bottom:10px;}
+    .row{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #f5f3ee;}
+    .row:last-child{border-bottom:none;}
+    .lbl{min-width:160px;color:#8a8880;flex-shrink:0;font-size:12px;}
+    .val{color:#14130f;}
+    .val.empty{color:#ccc;}
+    .tag{display:inline-block;background:#e1f5ee;color:#0F6E56;font-size:11px;padding:2px 8px;border-radius:20px;margin:2px 3px 2px 0;}
+    .risk-high{color:#8b0000;}
+    .risk-med{color:#b06a00;}
+    table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+    th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8a8880;text-align:left;padding:4px 0;border-bottom:1px solid #e8e5de;}
+    td{padding:5px 0;border-bottom:1px solid #f5f3ee;}
+    .footer{font-size:10px;color:#bbb;border-top:1px solid #e8e5de;padding-top:10px;margin-top:28px;}
+    @media print{body{margin:20px auto;}@page{margin:1.5cm;size:A4;}}
+  </style></head><body>
+  <div class="cover">
+    <div class="eyebrow">Vatia · Detección de oportunidades con IA</div>
+    <h1>Brief de Proyecto IA</h1>
+    <div class="meta">${proj} · ${name} · ${date}</div>
+  </div>
+
+  <div class="section">
+    <h2>Proponente</h2>
+    ${row('Nombre',v('p-name'))} ${row('Organización',v('p-org'))} ${row('Área / Rol',[v('p-area'),v('p-role')].filter(Boolean).join(' · '))} ${row('Madurez digital',v('p-maturity'))} ${row('Reto actual',v('p-challenge'))}
+  </div>
+
+  <div class="section">
+    <h2>El problema</h2>
+    ${row('Proyecto','<strong>'+proj+'</strong>')} ${row('Descripción',v('pr-problem'))} ${row('Causa raíz',v('pr-root'))} ${row('Frecuencia',v('pr-freq'))} ${row('Personas afectadas',v('pr-affected'))} ${row('Costo actual',v('pr-cost'))} ${row('Evidencia',v('pr-evidence'))}
+  </div>
+
+  <div class="section">
+    <h2>Usuarios y contexto</h2>
+    ${row('Usuario primario',v('u-primary'))} ${row('Usuario secundario',v('u-secondary'))} ${row('Stakeholders',v('u-stakeholders'))} ${row('Tipo de solución',solutions.map(s=>`<span class="tag">${s}</span>`).join('')||'—')} ${row('Restricciones técnicas',v('r-tech'))} ${row('Restricciones legales',v('r-legal'))} ${row('Restricciones culturales',v('r-culture'))}
+  </div>
+
+  <div class="section">
+    <h2>Solución propuesta</h2>
+    ${row('¿Qué propone hacer?',v('sol-what'))} ${row('Resultado esperado',v('sol-outcome'))} ${row('Tecnología',techs.map(t=>`<span class="tag">${t}</span>`).join('')||'—')} ${row('Herramientas',v('sol-tools'))} ${row('Datos disponibles',v('sol-data'))} ${row('Brechas de datos',v('sol-datagap'))} ${row('Referentes',v('sol-refs'))}
+  </div>
+
+  <div class="section">
+    <h2>KPIs y criterios de éxito</h2>
+    ${kpis.length>0?kpis.map(k=>row('KPI',k)).join(''):row('KPIs','')}
+    ${row('Impacto esperado',impacts.join(', '))} ${row('Criterios no-go',v('kpi-nogo'))} ${row('Plazo a resultados',v('kpi-timeline'))}
+  </div>
+
+  <div class="section">
+    <h2>Riesgos prioritarios</h2>
+    ${risks.length>0?risks.map(r=>`<div class="row"><span class="lbl ${r.val>=4?'risk-high':'risk-med'}">${r.text}</span><span class="val">${r.label}</span></div>`).join(''):'<div class="row"><span class="val">Sin riesgos de probabilidad media o alta</span></div>'}
+  </div>
+
+  <div class="section">
+    <h2>Recursos disponibles</h2>
+    <table><thead><tr><th>Recurso</th><th>Disponibilidad</th><th>Notas</th></tr></thead><tbody>
+    ${resources.map(r=>`<tr><td><strong>${r.label}</strong></td><td>${r.avail||'—'}</td><td style="color:#888;">${r.detail||'—'}</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+
+  <div class="section">
+    <h2>Condiciones para el éxito</h2>
+    ${row('Supuestos clave',v('cond-assumptions'))} ${row('Dependencias externas',v('cond-deps'))}
+  </div>
+
+  <div class="footer">Brief generado con la herramienta de Vatia — Detección de oportunidades con IA · ${date} · Siguiente paso: Evaluador VIETA</div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script>
+  </body></html>`);
+  win.document.close();
+
+  function row(label,val){
+    const display=val&&val.trim&&val.trim()?val:'<span style="color:#ccc;">—</span>';
+    return `<div class="row"><span class="lbl">${label}</span><span class="val">${display}</span></div>`;
+  }
+}
+
+function newBrief(){
+  if(!confirm('¿Comenzar un nuevo brief? Se perderán los datos actuales.')) return;
+  document.querySelectorAll('input[type=text],textarea').forEach(el=>el.value='');
+  document.querySelectorAll('select').forEach(el=>el.value='');
+  document.querySelectorAll('.chip,.impact-cell').forEach(el=>el.classList.remove('selected','sel'));
+  document.querySelectorAll('input[type=range]').forEach(el=>{ el.value=1; updateRisk(el.id,1); });
+  document.getElementById('kpi-list').innerHTML='';
+  kpiCount=0; buildKPIs();
+  goTo(0);
+}
+
+init();
+</script>
+</body>
+</html>
